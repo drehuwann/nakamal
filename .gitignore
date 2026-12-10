@@ -1,0 +1,6 @@
+# Secrets and local configuration
+.env
+env/
+
+# Self-signed certificate and private key
+nginx/certs/
