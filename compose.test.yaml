@@ -1,0 +1,9 @@
+# compose.test.yaml: self-signed HTTPS test overlay.
+# Usage: docker compose -f compose.yaml -f compose.test.yaml up -d
+# Ports 80 and 443 come from compose.yaml, so they are not repeated here.
+services:
+  nginx:
+    volumes:
+      # Replaces the default.conf mount from compose.yaml (same target path).
+      - ./nginx/test.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
