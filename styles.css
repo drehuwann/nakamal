@@ -1,0 +1,125 @@
+
+/* ==============================
+   Global styles
+   ============================== */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    font-size: 16px;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.6;
+    color: #263238;
+    background-color: #f7f8f6;
+}
+
+/* ==============================
+   Main content
+   ============================== */
+
+body > h1,
+body > p {
+    max-width: 1100px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 20px;
+    padding-right: 20px;
+}
+
+h1 {
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    line-height: 1.2;
+}
+
+/* ==============================
+   Navigation
+   ============================== */
+
+.main-navigation {
+    background-color: #245b45;
+    padding: 0 20px;
+}
+
+ul.menuBar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+}
+
+.menuBar li {
+    margin: 0;
+    padding: 0;
+}
+
+/* Clickable menu items */
+
+.menuBar a {
+    display: block;
+    padding: 12px 16px;
+    color: white;
+    text-decoration: none;
+    border-radius: 4px;
+}
+
+.menuBar a:hover,
+.menuBar a:focus-visible {
+    background-color: #39785c;
+}
+
+/* Current page: grey and not clickable */
+
+.menuBar .is-current {
+    display: block;
+    padding: 12px 16px;
+    color: #999;
+    background-color: transparent;
+    font-weight: bold;
+    cursor: default;
+    border-radius: 4px;
+}
+
+/* ==============================
+   Smartphone layout
+   ============================== */
+
+@media screen and (max-width: 600px) {
+
+    .main-navigation {
+        padding: 8px 12px;
+    }
+
+    ul.menuBar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    .menuBar li {
+        min-width: 0;
+    }
+
+    .menuBar a,
+    .menuBar .is-current {
+        text-align: center;
+        padding: 12px 6px;
+        font-size: 0.9rem;
+        overflow-wrap: anywhere;
+    }
+
+    body > h1 {
+        margin-top: 24px;
+    }
+}

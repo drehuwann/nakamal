@@ -19,8 +19,8 @@ final class MenuBar {
     }
 
     public function render(): string {
-        $html = "<nav>\n<ul class=\"menuBar\">\n";
-
+	$html = "<nav class=\"main-navigation\" aria-label=\"Navigation principale\">\n";
+	$html .= "<ul class=\"menuBar\">\n";
         foreach (self::ITEMS as $href => $label) {
             $safeLabel = htmlspecialchars($label, ENT_QUOTES, 'UTF-8');
 
