@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # scripts/deploy-online-test.sh
-# Deploys the online (HTTPS) test stack with a self-signed certificate
-# issued for the current public IPv4 address, then prints router instructions.
+# Prints router port forwarding instructions, then deploys
+# the online (HTTPS) test stack with a self-signed certificate
+# issued for the current public IPv4 address.
 set -euo pipefail
 
 # Run from the repository root, whatever directory the script was called from.
@@ -28,7 +29,44 @@ fi
 echo "Public IP detected: $PUBLIC_IP"
 
 # ---------------------------------------------------------------
-# 2. Check the merged Compose configuration: certificates mounted
+# 2. Detect the LAN address that the router must forward to,
+#    and the gateway whose admin page you'll use.
+#    'ip route get' reports the source address used to reach the internet.
+# ---------------------------------------------------------------
+LAN_IP="$(ip -4 route get 1.1.1.1 | awk '{for (i = 1; i <= NF; i++) if ($i == "src") print $(i + 1)}')"
+GATEWAY="$(ip -4 route show default | awk '{print $3; exit}')"
+
+# ---------------------------------------------------------------
+# 3. Print the router checklist. The router can't be configured
+#    from this script, so these are the values to enter by hand.
+# ---------------------------------------------------------------
+cat <<EOF
+
+================ ROUTER CHECKLIST ================
+1. Open the router admin page: http://$GATEWAY/
+   (Log in with the admin account, not the Wi-Fi password.)
+
+2. Reserve the LAN address for this host (DHCP reservation):
+     Host LAN IP : $LAN_IP
+     Match it to this machine's MAC address.
+
+3. Create port-forward rules (names vary by brand, often
+   "Virtual Server", "NAT", or "Port Forwarding"):
+     Rule 1: WAN TCP 443  ->  $LAN_IP:443
+     Rule 2: WAN TCP 80   ->  $LAN_IP:80
+
+4. Keep the public IP in mind. If it changes, rerun this
+   script to regenerate the certificate.
+
+5. Test from mobile data, not from home Wi-Fi (many routers
+   don't support hairpin NAT):
+     https://$PUBLIC_IP/
+   Expect a certificate warning. Accepting it is normal here.
+==================================================
+EOF
+
+# ---------------------------------------------------------------
+# 4. Check the merged Compose configuration: certificates mounted
 #    and ports 80/443 published. The script doesn't edit YAML, it only verifies.
 # ---------------------------------------------------------------
 MERGED="$(docker compose -f compose.yaml -f "$COMPOSE_TEST" config)"
@@ -47,7 +85,7 @@ done
 echo "Compose configuration OK: certificates mounted, ports 80 and 443 published."
 
 # ---------------------------------------------------------------
-# 3. Create the certificate only if it is missing or was issued
+# 5. Create the certificate only if it is missing or was issued
 #    for a different IP (for example, after your ISP changed it).
 # ---------------------------------------------------------------
 mkdir -p "$CERT_DIR"
@@ -73,7 +111,7 @@ else
 fi
 
 # ---------------------------------------------------------------
-# 4. Write the HTTPS Nginx config for test mode.
+# 6. Write the HTTPS Nginx config for test mode.
 #    The quoted 'EOF' stops the shell from expanding $host, $uri, etc.
 # ---------------------------------------------------------------
 cat > "$NGINX_CONF" <<'EOF'
@@ -118,24 +156,38 @@ EOF
 echo "Wrote $NGINX_CONF"
 
 # ---------------------------------------------------------------
-# 5. Restart the stack in test mode (self-signed HTTPS).
+# 7. Restart the stack in test mode (self-signed HTTPS).
 # ---------------------------------------------------------------
 ./scripts/stack.sh restart test
 
 # ---------------------------------------------------------------
-# 6. Verify HTTPS locally. -k skips trust checks because the
-#    certificate is self-signed. Localhost avoids router hairpin issues.
+# 8. Verify HTTPS locally. Poll until Nginx answers or time runs out.
+#    -k skips trust checks (self-signed). 127.0.0.1 avoids hairpin NAT.
 # ---------------------------------------------------------------
-echo "Checking HTTPS on localhost..."
-if code="$(curl -skf -o /dev/null -w '%{http_code}' https://127.0.0.1/)"; then
+wait_for_https() {
+    local url="$1" tries="${2:-30}" code i
+    for ((i = 1; i <= tries; i++)); do
+        code="$(curl -sk --max-time 3 -o /dev/null -w '%{http_code}' "$url" 2>/dev/null || true)"
+        if [[ "$code" =~ ^[23][0-9][0-9]$ ]]; then
+            echo "$code"
+            return 0
+        fi
+        sleep 1
+    done
+    return 1
+}
+
+echo "Waiting for HTTPS on localhost..."
+if code="$(wait_for_https https://127.0.0.1/ 30)"; then
     echo "Local HTTPS OK (HTTP $code)"
 else
-    echo "Local HTTPS check failed. Inspect logs with: docker compose logs nginx" >&2
+    echo "Local HTTPS check failed after 30s." >&2
+    echo "Inspect with: docker compose -f compose.yaml -f compose.test.yaml logs nginx" >&2
     exit 1
 fi
 
 # ---------------------------------------------------------------
-# 7. Confirm the host is listening on 80 and 443 on all interfaces.
+# 9. Confirm the host is listening on 80 and 443 on all interfaces.
 #    If either is missing, the router forward cannot succeed.
 # ---------------------------------------------------------------
 for port in 80 443; do
@@ -145,40 +197,3 @@ for port in 80 443; do
         echo "Warning: nothing is listening on TCP $port" >&2
     fi
 done
-
-# ---------------------------------------------------------------
-# 8. Detect the LAN address that the router must forward to,
-#    and the gateway whose admin page you'll use.
-#    'ip route get' reports the source address used to reach the internet.
-# ---------------------------------------------------------------
-LAN_IP="$(ip -4 route get 1.1.1.1 | awk '{for (i = 1; i <= NF; i++) if ($i == "src") print $(i + 1)}')"
-GATEWAY="$(ip -4 route show default | awk '{print $3; exit}')"
-
-# ---------------------------------------------------------------
-# 9. Print the router checklist. The router can't be configured
-#    from this script, so these are the values to enter by hand.
-# ---------------------------------------------------------------
-cat <<EOF
-
-================ ROUTER CHECKLIST ================
-1. Open the router admin page: http://$GATEWAY/
-   (Log in with the admin account, not the Wi-Fi password.)
-
-2. Reserve the LAN address for this host (DHCP reservation):
-     Host LAN IP : $LAN_IP
-     Match it to this machine's MAC address.
-
-3. Create port-forward rules (names vary by brand, often
-   "Virtual Server", "NAT", or "Port Forwarding"):
-     Rule 1: WAN TCP 443  ->  $LAN_IP:443
-     Rule 2: WAN TCP 80   ->  $LAN_IP:80
-
-4. Keep the public IP in mind. If it changes, rerun this
-   script to regenerate the certificate.
-
-5. Test from mobile data, not from home Wi-Fi (many routers
-   don't support hairpin NAT):
-     https://$PUBLIC_IP/
-   Expect a certificate warning. Accepting it is normal here.
-==================================================
-EOF
