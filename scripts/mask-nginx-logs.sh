@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# TODO ipv6 support
 # TODO output separately ip correspondance table.
 
 set -euo pipefail
@@ -66,6 +65,7 @@ awk -v host="$HOST_IP" '
 
 BEGIN {
     count = 1
+    count6 = 1
 }
 
 function is_public(ip, p, a, b, c, d) {
@@ -128,6 +128,51 @@ function replacement(ip) {
     return map[ip]
 }
 
+function is_public6(ip,   l) {
+    l = tolower(ip)
+    if (l == "::" || l == "::1") return 0        # unspecified, loopback
+    if (l ~ /^fe[89ab]/) return 0                # link-local fe80::/10
+    if (l ~ /^f[cd]/) return 0                   # unique local fc00::/7
+    if (l ~ /^ff/) return 0                      # multicast
+    if (l ~ /^2001:0?db8:/) return 0             # documentation 2001:db8::/32
+    return 1
+}
+
+function valid_ipv6(ip,   tmp, n, k, g, i) {
+    tmp = ip
+    n = gsub(/::/, "&", tmp)                     # count "::" occurrences
+    if (n > 1 || ip ~ /:::/) return 0
+    k = split(ip, g, ":")
+    if (n == 0 && k != 8) return 0
+    if (n == 1 && k > 9) return 0
+    for (i = 1; i <= k; i++)
+        if (g[i] != "" && (length(g[i]) > 4 || g[i] !~ /^[0-9a-fA-F]+$/))
+            return 0
+    return 1
+}
+
+function replacement6(ip) {
+    if (!is_public6(ip))
+        return ip
+    if (!(ip in map6)) {
+        count6++
+        map6[ip] = "IPV6-" count6
+    }
+    return map6[ip]
+}
+
+function mask6(s,   out, prefix, tok, rest) {
+    out = ""
+    while (match(s, /[0-9A-Fa-f:]*::[0-9A-Fa-f:]*|[0-9A-Fa-f]+(:[0-9A-Fa-f]+){7}/)) {
+        prefix = substr(s, 1, RSTART - 1)
+        tok = substr(s, RSTART, RLENGTH)
+        rest = substr(s, RSTART + RLENGTH)
+        out = out prefix (valid_ipv6(tok) ? replacement6(tok) : tok)
+        s = rest
+    }
+    return out s
+}
+
 {
     line = $0
     result = ""
@@ -151,7 +196,7 @@ function replacement(ip) {
         line = rest
     }
 
-    print result line
+    print mask6(result line)
     fflush()
 }
 ' >&3 || STATUS=$?
