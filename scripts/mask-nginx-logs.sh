@@ -2,8 +2,10 @@
 # TODO ipv6 support
 # TODO output separately ip correspondance table.
 
-set -uo pipefail
+set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 CONTAINER="nginx"
 FOLLOW=false
 OUTPUT=""
@@ -58,7 +60,8 @@ else
     exec 3>&1
 fi
 
-docker compose "${DOCKER_ARGS[@]}" |
+STATUS=0
+(cd "$PROJECT_DIR" && docker compose "${DOCKER_ARGS[@]}") |
 awk -v host="$HOST_IP" '
 
 BEGIN {
@@ -135,22 +138,29 @@ function replacement(ip) {
     while (match(line, /[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+/)) {
         prefix = substr(line, 1, RSTART - 1)
         ip = substr(line, RSTART, RLENGTH)
+        rest = substr(line, RSTART + RLENGTH)
+
+        # Skip fragments of longer dotted numbers (e.g. 11.2.3.4.5)
+        if (prefix ~ /[0-9.]$/ || rest ~ /^\.?[0-9]/) {
+            result = result prefix ip
+            line = rest
+            continue
+        }
 
         result = result prefix replacement(ip)
-        line = substr(line, RSTART + RLENGTH)
+        line = rest
     }
 
     print result line
     fflush()
 }
-' >&3
-
-STATUS=${PIPESTATUS[0]}
+' >&3 || STATUS=$?
 
 exec 3>&-
 
-if (( STATUS != 0 )); then
-    echo "ERROR: Docker Compose exited with status $STATUS" >&2
+# Ctrl-C while following is a normal stop, not an error
+if (( STATUS != 0 && STATUS != 130 )); then
+    echo "ERROR: log pipeline exited with status $STATUS" >&2
     exit "$STATUS"
 fi
 
