@@ -10,7 +10,7 @@ FOLLOW=false
 OUTPUT=""
 
 usage() {
-    echo "Usage: $0 [-f|--follow] [-o|--output FILE]"
+    echo "Usage: $0 [-f|--follow] [-o|--output [FILE]]"
 }
 
 while (($#)); do
@@ -19,9 +19,12 @@ while (($#)); do
             FOLLOW=true
             ;;
         -o|--output)
-            [[ $# -ge 2 ]] || { usage >&2; exit 1; }
-            OUTPUT="$2"
-            shift
+            if [[ $# -ge 2 && "$2" != -* ]]; then
+                OUTPUT="$2"
+                shift
+            else
+                OUTPUT="$PROJECT_DIR/nginx/logs/lastlog.txt"
+            fi
             ;;
         -h|--help)
             usage
@@ -54,6 +57,7 @@ DOCKER_ARGS+=("$CONTAINER")
 
 # Output redirection
 if [[ -n "$OUTPUT" ]]; then
+    mkdir -p "$(dirname "$OUTPUT")"
     exec 3>"$OUTPUT" || exit 1
 else
     exec 3>&1
@@ -186,7 +190,8 @@ function mask6(s,   out, prefix, tok, rest) {
         rest = substr(line, RSTART + RLENGTH)
 
         # Skip fragments of longer dotted numbers (e.g. 11.2.3.4.5)
-        if (prefix ~ /[0-9.]$/ || rest ~ /^\.?[0-9]/) {
+        # and version numbers after a product token (e.g. Chrome/131.0.6778.85)
+        if (prefix ~ /[0-9.]$/ || prefix ~ /[A-Za-z]\/$/ || rest ~ /^\.?[0-9]/) {
             result = result prefix ip
             line = rest
             continue
