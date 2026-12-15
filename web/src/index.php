@@ -36,18 +36,79 @@ try {
 ?>
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <?php
-    $pageTitle = 'Accueil';
+    $pageTitle = 'Nakamal.nc - La communauté des nakamals';
     require_once __DIR__ . '/includes/head.php';
 ?>
 <body>
+
 <?php
     require_once __DIR__ . '/classes/menuBar.php';
     echo (new MenuBar())->render();
 ?>
-    <h1><?= $pageTitle ?></h1>
-    <!-- Escape output before printing it, to prevent cross-site scripting. -->
-    <p>Version de test : <?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?></p>
+
+<main class="home">
+    <section class="hero">
+        <h1>Bienvenue au Nakamal</h1>
+        <p class="hero-intro">
+            Découvrez les nakamals de Nouvelle-Calédonie,
+            leurs histoires, leurs philosophies et leurs événements.
+        </p>
+        <p>
+            Un espace communautaire pour faire vivre et découvrir
+            la culture du nakamal.
+        </p>
+    </section>
+
+    <section class="home-section events">
+        <h2>La vie des nakamals</h2>
+        <p class="section-intro">
+            Retrouvez les prochains événements annoncés
+            par les exploitants.
+        </p>
+        <p class="empty-message">
+            Les prochains événements seront bientôt disponibles.
+        </p>
+    </section>
+
+    <section class="home-section portrait">
+        <h2>La parole aux exploitants</h2>
+        <p class="section-intro">
+            À chaque édition de la newsletter, un exploitant
+            nous présente son établissement et sa philosophie.
+        </p>
+        <p class="empty-message">
+            Découvrez prochainement notre premier portrait.
+        </p>
+    </section>
+
+    <section class="home-section discovery">
+        <h2>Un nakamal à découvrir</h2>
+        <p>
+            Chaque visite est une occasion de découvrir
+            un nouvel établissement.
+        </p>
+        <p class="empty-message">
+            Sélection aléatoire d'un établissement à venir.
+        </p>
+    </section>
+
+    <section class="home-section community">
+        <h2>Une communauté participative</h2>
+        <p>
+            Vous connaissez les nakamals ? Partagez vos expériences,
+            donnez votre avis et contribuez à faire vivre cet espace.
+        </p>
+        <a class="home-link" href="signup.php">
+            Rejoindre la communauté
+        </a>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <p>Nakamal.nc — Un projet communautaire.</p>
+</footer>
+
 </body>
 </html>
