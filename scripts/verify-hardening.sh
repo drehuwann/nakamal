@@ -11,6 +11,8 @@ PASS=0
 FAIL=0
 BASE=""
 CURL_OPTS=()
+PLAIN_BASE=""
+NO_HOST_EXPECTED=""
 
 pass() { echo "PASS $1"; PASS=$((PASS + 1)); }
 fail() { echo "FAIL $1"; FAIL=$((FAIL + 1)); }
@@ -24,6 +26,16 @@ check_acme_probe() {
     echo "probe" > "$file"
     check_status "acme challenge served, not blocked" 200 "/.well-known/acme-challenge/$token"
     rm -f "$file"
+}
+
+check_no_host() {
+    local actual
+    actual="$(curl -s --http1.0 --header 'Host:' -o /dev/null -w '%{http_code}' "$PLAIN_BASE/" || true)"
+    if [[ "$actual" == "$NO_HOST_EXPECTED" ]]; then
+        pass "no-Host request on port 80 returns $NO_HOST_EXPECTED"
+    else
+        fail "no-Host request on port 80 (expected $NO_HOST_EXPECTED, got $actual)"
+    fi
 }
 
 check_status() {
@@ -44,9 +56,15 @@ check_header() {
 run_mode() {
     local mode="$1" path headers burst limited
     case "$mode" in
-        local)  BASE="http://${HOST}:8080"; CURL_OPTS=() ;;
-        online) BASE="https://${HOST}";     CURL_OPTS=() ;;
-        test)   BASE="https://${HOST}";     CURL_OPTS=(-k) ;;
+        local)
+            BASE="http://${HOST}:8080"; CURL_OPTS=()
+            PLAIN_BASE="http://${HOST}:8080"; NO_HOST_EXPECTED="000" ;;
+        online)
+            BASE="https://${HOST}"; CURL_OPTS=()
+            PLAIN_BASE="http://${HOST}"; NO_HOST_EXPECTED="000" ;;
+        test)
+            BASE="https://${HOST}"; CURL_OPTS=(-k)
+            PLAIN_BASE="http://${HOST}"; NO_HOST_EXPECTED="301" ;;
         *)      echo "unknown mode: $mode" >&2; return 2 ;;
     esac
     echo "== mode: $mode ($BASE) =="
@@ -61,6 +79,7 @@ run_mode() {
     done
 
     check_acme_probe
+    check_no_host
     headers="$(curl -s "${CURL_OPTS[@]}" -D - -o /dev/null "$BASE/" | tr -d '\r' || true)"
     check_header "x-content-type-options present" '^x-content-type-options: nosniff$' "$headers"
     check_header "content-security-policy present" '^content-security-policy:' "$headers"
