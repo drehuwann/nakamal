@@ -1,3 +1,74 @@
+/* ==============================
+   Variables
+   ============================== */
+
+:root {
+    /* Couleurs */
+    --color-brand: #245b45;
+    --color-brand-hover: #39785c;
+    --color-surface: #ffffff;
+    --color-surface-soft: #f7f8f4;
+    --color-surface-muted: #f4f6f2;
+    --color-surface-accent: #e6eee7;
+    --color-border: #e2e7e1;
+
+    --color-text: #26382f;
+    --color-text-muted: #617168;
+    --color-text-subtle: #68766d;
+    --color-text-on-brand: #ffffff;
+    --color-text-on-brand-soft: #dce8df;
+    --color-text-current: #c5d3ca;
+
+    /* Typographie */
+    --font-sans: Arial, Helvetica, sans-serif;
+    --font-size-base: 16px;
+    --line-height-base: 1.6;
+    --line-height-heading: 1.2;
+
+    /* Espacements & dimensions */
+    --radius-sm: 4px;
+    --radius-md: 5px;
+    --radius-lg: 6px;
+    --radius-xl: 8px;
+
+    --container-max: 1100px;
+    --intro-max: 700px;
+
+    --header-min-h: 85px;
+    --header-py: 10px;
+    --header-px: 30px;
+    --header-z: 100;
+
+    --logo-size: 58px;
+    --toggle-size: 48px;
+    --icon-size: 30px;
+
+    --nav-offset-y: 8px;
+    --nav-min-w: 240px;
+    --nav-padding: 10px;
+    --nav-gap: 4px;
+
+    --section-gap: 30px;
+    --section-padding: 30px;
+    --hero-padding-y: 65px;
+    --hero-padding-x: 30px;
+
+    /* Ombres */
+    --shadow-nav: 0 5px 15px rgba(0, 0, 0, 0.2);
+
+    /* Variables mobiles (surchargées sous 600px) */
+    --mobile-header-min-h: 72px;
+    --mobile-header-py: 8px;
+    --mobile-header-px: 15px;
+    --mobile-logo-size: 46px;
+    --mobile-title-size: 1.35rem;
+    --mobile-nav-min-w: 200px;
+    --mobile-container-p: 15px;
+    --mobile-hero-py: 40px;
+    --mobile-hero-px: 20px;
+    --mobile-section-p: 22px 18px;
+}
+
 
 /* ==============================
    Global
@@ -8,23 +79,23 @@
 }
 
 html {
-    font-size: 16px;
+    font-size: var(--font-size-base);
 }
 
 body {
     margin: 0;
-    font-family: Arial, Helvetica, sans-serif;
-    line-height: 1.6;
-    color: #26382f;
-    background: #f7f8f4;
+    font-family: var(--font-sans);
+    line-height: var(--line-height-base);
+    color: var(--color-text);
+    background: var(--color-surface-soft);
 }
 
 h1, h2 {
-    line-height: 1.2;
+    line-height: var(--line-height-heading);
 }
 
 h2 {
-    color: #245b45;
+    color: var(--color-brand);
     font-size: 1.6rem;
 }
 
@@ -35,13 +106,13 @@ h2 {
 
 .site-header {
     position: relative;
-    z-index: 100;
+    z-index: var(--header-z);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 85px;
-    padding: 10px 30px;
-    background: #245b45;
+    min-height: var(--header-min-h);
+    padding: var(--header-py) var(--header-px);
+    background: var(--color-brand);
 }
 
 /* Logo and title */
@@ -50,19 +121,19 @@ h2 {
     display: flex;
     align-items: center;
     gap: 14px;
-    color: #ffffff;
+    color: var(--color-text-on-brand);
     text-decoration: none;
 }
 
 .site-brand img {
     display: block;
-    width: 58px;
-    height: 58px;
+    width: var(--logo-size);
+    height: var(--logo-size);
     object-fit: contain;
 }
 
 .site-title {
-    color: #ffffff;
+    color: var(--color-text-on-brand);
     font-size: 1.7rem;
     font-weight: bold;
     letter-spacing: 0.5px;
@@ -81,14 +152,14 @@ h2 {
     display: flex;
     justify-content: center;
     align-items: center;
-    width: 48px;
-    height: 48px;
+    width: var(--toggle-size);
+    height: var(--toggle-size);
     padding: 10px;
     cursor: pointer;
     list-style: none;
     background: transparent;
     border: none;
-    border-radius: 5px;
+    border-radius: var(--radius-md);
     appearance: none;
 }
 
@@ -102,14 +173,14 @@ h2 {
 
 .menu-toggle summary:hover,
 .menu-toggle summary:focus-visible {
-    background: #39785c;
+    background: var(--color-brand-hover);
     outline-offset: 3px;
 }
 
 .hamburger-icon {
     display: block;
-    width: 30px;
-    height: 30px;
+    width: var(--icon-size);
+    height: var(--icon-size);
 }
 
 /* Rotate the SVG into a cross */
@@ -118,25 +189,27 @@ h2 {
     transform: rotate(45deg);
 }
 
+
 /* ==============================
    Navigation Panel
    ============================== */
 
 .main-navigation {
     position: absolute;
-    top: calc(100% + 8px);
+    top: calc(100% + var(--nav-offset-y));
     right: 0;
-    min-width: 240px;
-    padding: 10px;
-    background: #245b45;
-    border-radius: 6px;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    left: auto;
+    min-width: var(--nav-min-w);
+    padding: var(--nav-padding);
+    background: var(--color-brand);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-nav);
 }
 
 ul.menuBar {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--nav-gap);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -151,20 +224,21 @@ ul.menuBar {
 .menuBar .is-current {
     display: block;
     padding: 12px 16px;
-    color: #ffffff;
+    color: var(--color-text-on-brand);
     text-decoration: none;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
+    overflow-wrap: break-word;
 }
 
 .menuBar a:hover,
 .menuBar a:focus-visible {
-    background: #39785c;
+    background: var(--color-brand-hover);
 }
 
 .menuBar .is-current {
-    color: #c5d3ca;
+    color: var(--color-text-current);
     font-weight: bold;
-    background: #39785c;
+    background: var(--color-brand-hover);
 }
 
 
@@ -173,28 +247,28 @@ ul.menuBar {
    ============================== */
 
 .home {
-    max-width: 1100px;
+    max-width: var(--container-max);
     margin: 0 auto;
-    padding: 30px 20px;
+    padding: var(--section-padding) 20px;
 }
 
 /* Introduction */
 
 .hero {
-    padding: 65px 30px;
+    padding: var(--hero-padding-y) var(--hero-padding-x);
     text-align: center;
-    background: #e6eee7;
-    border-radius: 8px;
+    background: var(--color-surface-accent);
+    border-radius: var(--radius-xl);
 }
 
 .hero h1 {
     margin-top: 0;
-    color: #245b45;
+    color: var(--color-brand);
     font-size: clamp(2rem, 5vw, 3rem);
 }
 
 .hero-intro {
-    max-width: 700px;
+    max-width: var(--intro-max);
     margin: 20px auto;
     font-size: 1.2rem;
 }
@@ -205,11 +279,11 @@ ul.menuBar {
    ============================== */
 
 .home-section {
-    margin-top: 30px;
-    padding: 30px;
-    background: #ffffff;
-    border-radius: 8px;
-    border: 1px solid #e2e7e1;
+    margin-top: var(--section-gap);
+    padding: var(--section-padding);
+    background: var(--color-surface);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--color-border);
 }
 
 .home-section h2 {
@@ -217,16 +291,16 @@ ul.menuBar {
 }
 
 .section-intro {
-    color: #617168;
+    color: var(--color-text-muted);
 }
 
 .empty-message {
     margin-top: 25px;
     padding: 20px;
     text-align: center;
-    background: #f4f6f2;
-    color: #68766d;
-    border-radius: 5px;
+    background: var(--color-surface-muted);
+    color: var(--color-text-subtle);
+    border-radius: var(--radius-md);
 }
 
 
@@ -236,22 +310,22 @@ ul.menuBar {
 
 .community {
     text-align: center;
-    background: #e6eee7;
+    background: var(--color-surface-accent);
 }
 
 .home-link {
     display: inline-block;
     margin-top: 15px;
     padding: 12px 22px;
-    color: #ffffff;
-    background: #245b45;
+    color: var(--color-text-on-brand);
+    background: var(--color-brand);
     text-decoration: none;
-    border-radius: 5px;
+    border-radius: var(--radius-md);
 }
 
 .home-link:hover,
 .home-link:focus-visible {
-    background: #39785c;
+    background: var(--color-brand-hover);
 }
 
 
@@ -262,8 +336,8 @@ ul.menuBar {
 .site-footer {
     padding: 20px;
     text-align: center;
-    color: #dce8df;
-    background: #245b45;
+    color: var(--color-text-on-brand-soft);
+    background: var(--color-brand);
 }
 
 
@@ -274,42 +348,43 @@ ul.menuBar {
 @media screen and (max-width: 600px) {
 
     .site-header {
-        min-height: 72px;
-        padding: 8px 15px;
+        --header-min-h: var(--mobile-header-min-h);
+        --header-py: var(--mobile-header-py);
+        --header-px: var(--mobile-header-px);
     }
 
     .site-brand img {
-        width: 46px;
-        height: 46px;
+        width: var(--mobile-logo-size);
+        height: var(--mobile-logo-size);
     }
 
     .site-title {
-        font-size: 1.35rem;
+        font-size: var(--mobile-title-size);
     }
 
     .main-navigation {
-        left: 0;
-        right: 0;
         top: 100%;
-        min-width: 0;
-        border-radius: 0 0 6px 6px;
+        width: max-content;
+        max-width: calc(100vw - (2 * var(--header-px)));
+        min-width: var(--mobile-nav-min-w);
+        border-radius: 0 0 var(--radius-lg) var(--radius-lg);
     }
 
     .menuBar a,
     .menuBar .is-current {
-        text-align: center;
+        text-align: right;
         padding: 14px 10px;
     }
 
     .home {
-        padding: 15px;
+        padding: var(--mobile-container-p);
     }
 
     .hero {
-        padding: 40px 20px;
+        padding: var(--mobile-hero-py) var(--mobile-hero-px);
     }
 
     .home-section {
-        padding: 22px 18px;
+        padding: var(--mobile-section-p);
     }
 }
