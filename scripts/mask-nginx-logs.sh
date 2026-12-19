@@ -8,9 +8,10 @@ PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 CONTAINER="nginx"
 FOLLOW=false
 OUTPUT=""
+MAP=""
 
 usage() {
-    echo "Usage: $0 [-f|--follow] [-o|--output [FILE]]"
+    echo "Usage: $0 [-f|--follow] [-o|--output [FILE]] [-m|--map [FILE]]"
 }
 
 while (($#)); do
@@ -24,6 +25,14 @@ while (($#)); do
                 shift
             else
                 OUTPUT="$PROJECT_DIR/nginx/logs/lastlog.txt"
+            fi
+            ;;
+        -m|--map)
+            if [[ $# -ge 2 && "$2" != -* ]]; then
+                MAP="$2"
+                shift
+            else
+                MAP="$PROJECT_DIR/nginx/logs/ip-map.tsv"
             fi
             ;;
         -h|--help)
@@ -63,13 +72,18 @@ else
     exec 3>&1
 fi
 
+if [[ -n "$MAP" ]]; then
+    mkdir -p "$(dirname "$MAP")"
+    (umask 077; : > "$MAP")
+fi
+
 STATUS=0
 (cd "$PROJECT_DIR" && docker compose "${DOCKER_ARGS[@]}") |
-awk -v host="$HOST_IP" '
+awk -v host="$HOST_IP" -v mapout="$MAP" '
 
 BEGIN {
     count = 1
-    count6 = 1
+    count6 = 0
 }
 
 function is_public(ip, p, a, b, c, d) {
@@ -126,6 +140,7 @@ function replacement(ip) {
 
     if (!(ip in map)) {
         map[ip] = "IP" count ".IP" count ".IP" count ".IP" count
+        if (mapout != "") { print map[ip] "\t" ip >> mapout; close(mapout) }
         count++
     }
 
@@ -161,6 +176,7 @@ function replacement6(ip) {
     if (!(ip in map6)) {
         count6++
         map6[ip] = "IPV6-" count6
+        if (mapout != "") { print map6[ip] "\t" ip >> mapout; close(mapout) }
     }
     return map6[ip]
 }
