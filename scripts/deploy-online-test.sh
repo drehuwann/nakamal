@@ -120,6 +120,7 @@ limit_req_zone $binary_remote_addr zone=app:10m rate=10r/s;
 server {
     server_tokens off;
     listen 80;
+    access_log /var/log/nginx/access.log upstream_log;
     return 301 https://$host$request_uri;
 }
 
@@ -128,6 +129,7 @@ server {
     listen 443 ssl;
     http2 on;
     server_name _;
+    access_log /var/log/nginx/access.log upstream_log;
 
     ssl_certificate     /etc/nginx/certs/selfsigned.crt;
     ssl_certificate_key /etc/nginx/certs/selfsigned.key;
