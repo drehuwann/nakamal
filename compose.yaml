@@ -47,7 +47,9 @@ services:
       - "80:80"
       - "443:443"
     volumes:
+      - ./nginx/snippets:/etc/nginx/snippets:ro
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/logformat.conf:/etc/nginx/conf.d/00-logformat.conf:ro
       - ./web/src:/var/www/html:ro
       - ./certbot/www:/var/www/certbot:ro
       - ./certbot/conf:/etc/letsencrypt:ro
