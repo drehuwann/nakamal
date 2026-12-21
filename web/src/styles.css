@@ -303,6 +303,11 @@ ul.menuBar {
     border-radius: var(--radius-md);
 }
 
+.auth-signup > summary {
+    cursor: pointer;
+    margin-top: 1.5rem;
+    text-decoration: underline;
+}
 
 /* ==============================
    Community

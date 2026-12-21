@@ -5,12 +5,13 @@ declare(strict_types=1);
 
 final class MenuBar {
     private const ITEMS = [
-        'index.php'  => 'Accueil',
-        'naks.php'   => 'Nakamals',
-        'map.php'    => 'Carte',
-        'news.php'   => 'Newsletter',
-        'login.php'  => 'Connexion',
-        'signup.php' => 'Inscription',
+        'index.php'	=> 'Accueil',
+        'naks.php'	=> 'Nakamals',
+        'map.php'	=> 'Carte',
+        'news.php'	=> 'Newsletter',
+        'login.php'	=> 'Connexion',
+        'operator.php'	=> 'Espace exploitant',
+        'devs.php'	=> 'Développeurs',
     ];
 
     private string $current;

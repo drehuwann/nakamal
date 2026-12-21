@@ -38,7 +38,7 @@ try {
 <!DOCTYPE html>
 <html lang="fr">
 <?php
-    $pageTitle = 'Nakamal.nc - La communauté des nakamals';
+    $pageTitle = 'nakamals.nc - La communauté des nakamals';
     require_once __DIR__ . '/includes/head.php';
 ?>
 <body>
@@ -100,14 +100,14 @@ try {
             Vous connaissez les nakamals ? Partagez vos expériences,
             donnez votre avis et contribuez à faire vivre cet espace.
         </p>
-        <a class="home-link" href="signup.php">
+        <a class="home-link" href="login.php">
             Rejoindre la communauté
         </a>
     </section>
 </main>
 
 <footer class="site-footer">
-    <p>Nakamal.nc — Un projet communautaire.</p>
+    <p>nakamals.nc — Un projet communautaire.</p>
 </footer>
 
 </body>
