@@ -30,10 +30,13 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
     volumes:
       - ./web/src:/var/www/html:ro
-    expose: ["9000"]
     depends_on:
       db:
         condition: service_healthy
+    expose:
+      - "9000"
+    labels:
+      "nakamal.upstream": "php-fpm"
     networks:
       front:
         ipv4_address: 172.28.0.10
@@ -50,6 +53,7 @@ services:
       - ./nginx/snippets:/etc/nginx/snippets:ro
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
       - ./nginx/logformat.conf:/etc/nginx/conf.d/00-logformat.conf:ro
+      - ./nginx/upstream-map.conf:/etc/nginx/conf.d/00-upstream-map.conf:ro
       - ./web/src:/var/www/html:ro
       - ./certbot/www:/var/www/certbot:ro
       - ./certbot/conf:/etc/letsencrypt:ro

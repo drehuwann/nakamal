@@ -4,3 +4,6 @@ env/
 
 # Self-signed certificate and private key
 nginx/certs/
+
+nginx/upstream-map.conf
+nginx/upstream-names.sed

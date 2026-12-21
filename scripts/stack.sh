@@ -54,6 +54,7 @@ esac
 case "$ACTION" in
   start)
     # Creates or recreates containers whose configuration changed, so switching modes works
+    scripts/gen-upstream-map.sh
     docker compose "${FILES[@]}" up -d
     ;;
   stop)
@@ -62,6 +63,7 @@ case "$ACTION" in
   restart)
     # Full cycle so the network and container configuration are rebuilt
     docker compose "${FILES[@]}" down
+    scripts/gen-upstream-map.sh
     docker compose "${FILES[@]}" up -d
     ;;
   status)

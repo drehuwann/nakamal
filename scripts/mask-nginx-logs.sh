@@ -3,8 +3,9 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
+REPO_ROOT="$(dirname "$SCRIPT_DIR")"
 CONTAINER="nginx"
+UPSTREAM_SED="$REPO_ROOT/nginx/upstream-names.sed"
 FOLLOW=false
 OUTPUT=""
 MAP=""
@@ -23,7 +24,7 @@ while (($#)); do
                 OUTPUT="$2"
                 shift
             else
-                OUTPUT="$PROJECT_DIR/nginx/logs/lastlog.txt"
+                OUTPUT="$REPO_ROOT/nginx/logs/lastlog.txt"
             fi
             ;;
         -m|--map)
@@ -31,7 +32,7 @@ while (($#)); do
                 MAP="$2"
                 shift
             else
-                MAP="$PROJECT_DIR/nginx/logs/ip-map.tsv"
+                MAP="$REPO_ROOT/nginx/logs/ip-map.tsv"
             fi
             ;;
         -h|--help)
@@ -49,6 +50,13 @@ done
 command -v docker >/dev/null || exit 1
 command -v curl >/dev/null || exit 1
 command -v awk >/dev/null || exit 1
+command -v sed >/dev/null || exit 1
+
+# Internal upstream addresses must be replaced before any IP masking runs.
+if [[ ! -f "$UPSTREAM_SED" ]]; then
+    echo "ERROR: missing $UPSTREAM_SED, run scripts/gen-upstream-map.sh first" >&2
+    exit 1
+fi
 
 HOST_IP="$(curl -4 -fsS --max-time 5 https://ifconfig.me || true)"
 
@@ -77,7 +85,11 @@ if [[ -n "$MAP" ]]; then
 fi
 
 STATUS=0
-(cd "$PROJECT_DIR" && docker compose "${DOCKER_ARGS[@]}") |
+(cd "$REPO_ROOT" && docker compose "${DOCKER_ARGS[@]}") |
+# Step 1: replace internal upstream addresses with container names.
+# -u keeps the stream unbuffered for --follow.
+sed -u -f "$UPSTREAM_SED" |
+# Step 2: mask public client IPs and the host IP.
 awk -v host="$HOST_IP" -v mapout="$MAP" '
 
 BEGIN {
