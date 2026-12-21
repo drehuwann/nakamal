@@ -21,8 +21,9 @@ $pageTitle = 'Espace exploitant - nakamals.nc';
 <main class="operator">
     <h1>Espace exploitant</h1>
     <p>
-        Cet espace est réservé aux exploitants de nakamal approuvés.
-        Il permettra de gérer votre établissement et de publier la newsletter.
+        Cet espace est réservé aux exploitants de nakamals approuvés.
+        Il permettra de gérer la fiche de votre établissement,
+        d'annoncer vos événements et d'éditer votre espace dédié dans la newsletter.
     </p>
     <p><a class="home-link" href="login.php">Se connecter</a></p>
 </main>
