@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# TODO output separately ip correspondance table.
 
 set -euo pipefail
 
