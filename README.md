@@ -68,6 +68,9 @@ web/
     hardening.ini
   src/
     index.php
+    login.php
+    operator.php
+    devs.php
     styles.css
     classes/
       menuBar.php
