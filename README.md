@@ -138,12 +138,12 @@ Read logs with `docker compose logs`. In the container, `access.log` is symlinke
 ## Logging
 
 - `nginx/logformat.conf` defines `upstream_log`, which records `$upstream_addr`.
-- `upstream_status` is appended only for non-2xx upstream responses, via an Nginx `map`.
 - `access_log ... upstream_log;` is set in each server block of `default.conf`, `local.conf`, `test.conf`, and the heredoc in `deploy-online-test.sh`.
+- `upstream_status` is appended only for responses that are not `200` and reached an upstream. An Nginx `map` keyed on status and `$upstream_addr` builds the field.
 - Expected output:
-  - Static files show `upstream=-`.
-  - PHP responses show `upstream=172.28.0.10:9000`.
-  - Upstream failures show `upstream_status=502`.
+  - Requests without an upstream, such as static files and errors served by nginx itself, show no `upstream=` field.
+  - Successful PHP responses show `upstream=172.28.0.10:9000`.
+  - Upstream failures show `upstream=172.28.0.10:9000 upstream_status=502`.
 
 **Masking:** `scripts/mask-nginx-logs.sh` anonymizes client IPv4 and IPv6 addresses. With `-m|--map FILE`, it writes the masked-to-real mapping to a separate file. That file is kept out of git by `nginx/logs/.gitignore`. Error log lines are covered by the same masking.
 
