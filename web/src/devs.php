@@ -5,7 +5,7 @@ declare(strict_types=1);
 
 header('Content-Type: text/html; charset=utf-8');
 
-$pageTitle = 'Développeurs -nakamals.nc';
+$pageTitle = 'Développeurs  nakamals.nc';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
