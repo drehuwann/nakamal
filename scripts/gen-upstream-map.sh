@@ -12,9 +12,9 @@ entries="$(docker compose "${COMPOSE_FILES[@]}" config --format json \
   | jq -r --arg label "$LABEL" '
       (.services.nginx.networks | keys) as $edge
       | .services | to_entries[]
-      | select(.value.labels[$label]? == "php-fpm")
+      | select(.value.labels[$label]? != null)
       | (.value.expose[0] // error("expose missing for \(.key)")) as $port
-      | .key as $name
+      | .value.labels[$label] as $name
       | .value.networks | to_entries[]
       | select(.key as $k | $edge | index($k))
       | "\(.value.ipv4_address // error("static ipv4_address missing for \($name)")) \($port) \($name)"
